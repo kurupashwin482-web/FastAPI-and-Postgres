@@ -1,5 +1,25 @@
+# Environment files
 .env
+.env.*
+!.env.example
+
+# Python caches & virtual environments
 __pycache__/
-*.pyc
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
 venv/
 .venv/
+env/
+
+# Local database files
+*.db
+*.sqlite
+*.sqlite3
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

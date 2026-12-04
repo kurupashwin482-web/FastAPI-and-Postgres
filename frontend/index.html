@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ScholarFlow — Student Management System</title>
+  <meta name="description" content="Modern SaaS Student Management Dashboard powered by FastAPI and PostgreSQL." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
+      <div class="sidebar-header">
+        <a href="#dashboard" class="brand" data-nav="dashboard">
+          <div class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+              <path d="M6 12v5c3 3 9 3 12 0v-5" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-name">ScholarFlow</span>
+            <span class="brand-tag">Student OS</span>
+          </div>
+        </a>
+        <button id="closeSidebarBtn" class="icon-btn mobile-only" aria-label="Close navigation menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">Workspace</div>
+        <button class="nav-item active" data-section="dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <rect x="3" y="3" width="7" height="9" rx="1.5" />
+            <rect x="14" y="3" width="7" height="5" rx="1.5" />
+            <rect x="14" y="12" width="7" height="9" rx="1.5" />
+            <rect x="3" y="16" width="7" height="5" rx="1.5" />
+          </svg>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-section="students">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+          </svg>
+          <span>Students</span>
+          <span id="navStudentCount" class="nav-badge">0</span>
+        </button>
+        <button class="nav-item" data-section="analytics">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <path d="M3 3v18h18" />
+            <path d="M18 17V9" />
+            <path d="M13 17V5" />
+            <path d="M8 17v-3" />
+          </svg>
+          <span>Courses &amp; Grades</span>
+        </button>
+
+        <div class="nav-section-label">System</div>
+        <button id="openApiSettingsBtn" class="nav-item" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+          <span>API Settings</span>
+        </button>
+        <a id="swaggerLink" class="nav-item" href="#" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <path d="M10 13l-2 2 2 2" />
+            <path d="M14 13l2 2-2 2" />
+          </svg>
+          <span>Swagger Docs</span>
+          <svg class="external-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+            <polyline points="15 3 21 3 21 9" />
+            <line x1="10" y1="14" x2="21" y2="3" />
+          </svg>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="api-status-card">
+          <div class="api-status-row">
+            <span id="apiStatusDot" class="status-dot checking"></span>
+            <span id="apiStatusLabel" class="api-status-label">Connecting API...</span>
+          </div>
+          <div id="apiUrlPreview" class="api-url-preview" title="">--</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-area">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="openSidebarBtn" class="icon-btn mobile-only" aria-label="Open navigation menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+          </button>
+          <div>
+            <h1 id="pageTitle" class="page-title">Academic Overview</h1>
+            <p id="pageSubtitle" class="page-subtitle">Real-time student records and performance analytics from PostgreSQL</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button id="refreshAllBtn" class="btn btn-secondary" type="button" title="Refresh data">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="23 4 23 10 17 10" />
+              <polyline points="1 20 1 14 7 14" />
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+            </svg>
+            <span class="hide-sm">Refresh</span>
+          </button>
+          <button id="addStudentBtn" class="btn btn-primary" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+            <span>Add Student</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Global Error Banner -->
+      <div id="globalErrorBanner" class="error-banner hidden" role="alert">
+        <div class="error-banner-content">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="8" x2="12" y2="12" />
+            <line x1="12" y1="16" x2="12.01" y2="16" />
+          </svg>
+          <div>
+            <strong id="globalErrorTitle">Backend Connection Error</strong>
+            <p id="globalErrorMessage">Unable to reach the FastAPI server.</p>
+          </div>
+        </div>
+        <div class="error-banner-actions">
+          <button id="bannerConfigBtn" class="btn btn-ghost btn-sm" type="button">Configure API</button>
+          <button id="bannerRetryBtn" class="btn btn-secondary btn-sm" type="button">Retry</button>
+        </div>
+      </div>
+
+      <main class="content">
+        <!-- DASHBOARD SECTION -->
+        <section id="section-dashboard" class="view-section active">
+          <!-- KPI Stat Cards -->
+          <div class="kpi-grid">
+            <article class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Total Students</span>
+                <span class="kpi-icon indigo">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                  </svg>
+                </span>
+              </div>
+              <div id="statTotalStudents" class="kpi-value">--</div>
+              <div class="kpi-meta">Active records in PostgreSQL</div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Average Marks</span>
+                <span class="kpi-icon cyan">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="20" x2="18" y2="10" />
+                    <line x1="12" y1="20" x2="12" y2="4" />
+                    <line x1="6" y1="20" x2="6" y2="14" />
+                  </svg>
+                </span>
+              </div>
+              <div id="statAverageMarks" class="kpi-value">--</div>
+              <div class="kpi-meta">Mean score across cohort</div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Highest Marks</span>
+                <span class="kpi-icon emerald">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="23 6 13.5 15.5 8.5 10.5 1 18" />
+                    <polyline points="17 6 23 6 23 12" />
+                  </svg>
+                </span>
+              </div>
+              <div id="statHighestMarks" class="kpi-value">--</div>
+              <div class="kpi-meta">Top academic score</div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Lowest Marks</span>
+                <span class="kpi-icon amber">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="23 18 13.5 8.5 8.5 13.5 1 6" />
+                    <polyline points="17 18 23 18 23 12" />
+                  </svg>
+                </span>
+              </div>
+              <div id="statLowestMarks" class="kpi-value">--</div>
+              <div class="kpi-meta">Minimum recorded score</div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Available Courses</span>
+                <span class="kpi-icon violet">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                  </svg>
+                </span>
+              </div>
+              <div id="statTotalCourses" class="kpi-value">--</div>
+              <div class="kpi-meta">Distinct enrolled programs</div>
+            </article>
+          </div>
+
+          <!-- Charts & Recent Students -->
+          <div class="dashboard-grid">
+            <article class="panel-card">
+              <div class="panel-header">
+                <div>
+                  <h2>Grade Distribution</h2>
+                  <p>Breakdown of A–F performance tiers</p>
+                </div>
+              </div>
+              <div id="gradeChartContainer" class="chart-body">
+                <div class="skeleton-block"></div>
+              </div>
+            </article>
+
+            <article class="panel-card">
+              <div class="panel-header">
+                <div>
+                  <h2>Course Breakdown</h2>
+                  <p>Enrollment &amp; average marks per course</p>
+                </div>
+              </div>
+              <div id="courseChartContainer" class="chart-body">
+                <div class="skeleton-block"></div>
+              </div>
+            </article>
+          </div>
+
+          <!-- Recently Added Students -->
+          <article class="panel-card">
+            <div class="panel-header">
+              <div>
+                <h2>Recently Added Students</h2>
+                <p>Latest records persisted in PostgreSQL</p>
+              </div>
+              <button class="btn btn-ghost btn-sm" type="button" data-jump="students">
+                View All Students →
+              </button>
+            </div>
+            <div id="recentStudentsContainer" class="recent-list">
+              <div class="skeleton-block"></div>
+            </div>
+          </article>
+        </section>
+
+        <!-- STUDENTS DIRECTORY SECTION -->
+        <section id="section-students" class="view-section">
+          <article class="panel-card table-panel">
+            <!-- Toolbar -->
+            <div class="table-toolbar">
+              <div class="search-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8" />
+                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+                <input
+                  id="searchInput"
+                  type="search"
+                  placeholder="Search by ID, name, email, or course..."
+                  aria-label="Search students"
+                />
+                <button id="clearSearchBtn" class="clear-input-btn hidden" type="button" aria-label="Clear search">×</button>
+              </div>
+
+              <div class="filter-controls">
+                <div class="select-wrap">
+                  <label for="courseFilter" class="sr-only">Filter by course</label>
+                  <select id="courseFilter" aria-label="Filter by course">
+                    <option value="">All Courses</option>
+                  </select>
+                </div>
+
+                <div class="select-wrap">
+                  <label for="sortBySelect" class="sr-only">Sort by field</label>
+                  <select id="sortBySelect" aria-label="Sort by field">
+                    <option value="id">Sort: Student ID</option>
+                    <option value="name">Sort: Name</option>
+                    <option value="marks">Sort: Marks</option>
+                    <option value="age">Sort: Age</option>
+                    <option value="course">Sort: Course</option>
+                    <option value="created_at">Sort: Date Added</option>
+                  </select>
+                </div>
+
+                <button id="sortOrderBtn" class="btn btn-secondary btn-icon-text" type="button" title="Toggle sort order">
+                  <svg id="sortOrderIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M11 5h10M11 9h7M11 13h4M3 17l3 3 3-3M6 18V4" />
+                  </svg>
+                  <span id="sortOrderLabel">Asc</span>
+                </button>
+
+                <button id="resetFiltersBtn" class="btn btn-ghost btn-sm hidden" type="button">Reset</button>
+              </div>
+            </div>
+
+            <!-- Table / Loading / Empty -->
+            <div id="studentsTableWrapper" class="table-wrapper">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th class="sortable-th" data-sort="id">ID</th>
+                    <th class="sortable-th" data-sort="name">Student</th>
+                    <th class="sortable-th" data-sort="age">Age</th>
+                    <th class="sortable-th" data-sort="course">Course</th>
+                    <th class="sortable-th" data-sort="marks">Marks</th>
+                    <th>Grade</th>
+                    <th class="text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="studentsTableBody"></tbody>
+              </table>
+            </div>
+
+            <div id="studentsLoadingState" class="state-box hidden">
+              <div class="spinner"></div>
+              <p>Loading student records...</p>
+            </div>
+
+            <div id="studentsEmptyState" class="state-box hidden">
+              <div class="empty-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                  <circle cx="9" cy="7" r="4" />
+                  <line x1="19" y1="8" x2="19" y2="14" />
+                  <line x1="22" y1="11" x2="16" y2="11" />
+                </svg>
+              </div>
+              <h3 id="emptyStateTitle">No students found</h3>
+              <p id="emptyStateSubtitle">Add your first student record to get started.</p>
+              <button id="emptyStateActionBtn" class="btn btn-primary" type="button">Add Student</button>
+            </div>
+
+            <!-- Pagination Footer -->
+            <div id="paginationFooter" class="pagination-footer">
+              <div class="pagination-info">
+                <span id="paginationSummary">Showing 0 of 0 students</span>
+              </div>
+              <div class="pagination-controls">
+                <label class="page-size-label">
+                  <span>Rows:</span>
+                  <select id="pageSizeSelect" aria-label="Rows per page">
+                    <option value="5">5</option>
+                    <option value="10" selected>10</option>
+                    <option value="25">25</option>
+                    <option value="50">50</option>
+                  </select>
+                </label>
+                <div class="page-buttons">
+                  <button id="prevPageBtn" class="btn btn-secondary btn-sm" type="button" disabled>Previous</button>
+                  <span id="pageIndicator" class="page-indicator">Page 1 of 1</span>
+                  <button id="nextPageBtn" class="btn btn-secondary btn-sm" type="button" disabled>Next</button>
+                </div>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <!-- COURSES & ANALYTICS SECTION -->
+        <section id="section-analytics" class="view-section">
+          <div class="dashboard-grid">
+            <article class="panel-card">
+              <div class="panel-header">
+                <div>
+                  <h2>Course Directory &amp; Averages</h2>
+                  <p>Live aggregations grouped by enrolled course</p>
+                </div>
+              </div>
+              <div id="analyticsCoursesList" class="analytics-courses-list"></div>
+            </article>
+
+            <article class="panel-card">
+              <div class="panel-header">
+                <div>
+                  <h2>Performance Tiers</h2>
+                  <p>Grading scale applied by the FastAPI backend</p>
+                </div>
+              </div>
+              <div id="analyticsGradeLegend" class="grade-legend-list"></div>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Add / Edit Student Modal -->
+  <div id="studentModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="studentModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="studentModalTitle">Add New Student</h2>
+          <p id="studentModalSubtitle">Create a new student record in PostgreSQL</p>
+        </div>
+        <button class="icon-btn modal-close" data-close-modal="studentModal" aria-label="Close dialog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <form id="studentForm" novalidate>
+        <div id="formApiError" class="form-alert hidden" role="alert"></div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="fieldId">Student ID <span class="req">*</span></label>
+            <input id="fieldId" name="id" type="text" maxlength="10" placeholder="e.g., S001" required />
+            <span class="field-hint">Max 10 characters, unique identifier</span>
+            <span id="errorId" class="field-error"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="fieldAge">Age <span class="req">*</span></label>
+            <input id="fieldAge" name="age" type="number" min="0" max="100" step="1" placeholder="e.g., 20" required />
+            <span class="field-hint">Integer between 0 and 100</span>
+            <span id="errorAge" class="field-error"></span>
+          </div>
+
+          <div class="form-group full-span">
+            <label for="fieldName">Full Name <span class="req">*</span></label>
+            <input id="fieldName" name="name" type="text" minlength="2" maxlength="50" placeholder="e.g., Alice Johnson" required />
+            <span class="field-hint">Alphabetic characters and spaces only (2–50 chars)</span>
+            <span id="errorName" class="field-error"></span>
+          </div>
+
+          <div class="form-group full-span">
+            <label for="fieldEmail">Email Address <span class="req">*</span></label>
+            <input id="fieldEmail" name="email" type="email" maxlength="100" placeholder="e.g., alice@university.edu" required />
+            <span class="field-hint">Must be a unique valid email address</span>
+            <span id="errorEmail" class="field-error"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="fieldCourse">Course <span class="req">*</span></label>
+            <input id="fieldCourse" name="course" type="text" minlength="2" maxlength="100" list="courseSuggestions" placeholder="e.g., Computer Science" required />
+            <datalist id="courseSuggestions"></datalist>
+            <span class="field-hint">2–100 characters</span>
+            <span id="errorCourse" class="field-error"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="fieldMarks">Marks (0–100) <span class="req">*</span></label>
+            <input id="fieldMarks" name="marks" type="number" min="0" max="100" step="0.1" placeholder="e.g., 91.5" required />
+            <span class="field-hint">Numeric score between 0 and 100</span>
+            <span id="errorMarks" class="field-error"></span>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn btn-secondary" type="button" data-close-modal="studentModal">Cancel</button>
+          <button id="saveStudentBtn" class="btn btn-primary" type="submit">
+            <span class="btn-label">Save Student</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Student Details Modal -->
+  <div id="detailsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="detailsModalTitle">
+    <div class="modal-card modal-card-md">
+      <div class="modal-header">
+        <div>
+          <h2 id="detailsModalTitle">Student Profile</h2>
+          <p>Complete record fetched from FastAPI</p>
+        </div>
+        <button class="icon-btn modal-close" data-close-modal="detailsModal" aria-label="Close dialog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="detailsModalBody" class="details-body"></div>
+      <div class="modal-footer">
+        <button id="detailsDeleteBtn" class="btn btn-danger-outline" type="button">Delete</button>
+        <div class="spacer"></div>
+        <button class="btn btn-secondary" type="button" data-close-modal="detailsModal">Close</button>
+        <button id="detailsEditBtn" class="btn btn-primary" type="button">Edit Student</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="deleteModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-header">
+        <div class="danger-header-title">
+          <span class="danger-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="3 6 5 6 21 6" />
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+              <path d="M10 11v6M14 11v6" />
+              <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+            </svg>
+          </span>
+          <div>
+            <h2 id="deleteModalTitle">Delete Student</h2>
+            <p>This action cannot be undone</p>
+          </div>
+        </div>
+        <button class="icon-btn modal-close" data-close-modal="deleteModal" aria-label="Close dialog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <p id="deleteConfirmText" class="delete-copy">Are you sure you want to remove this student from PostgreSQL?</p>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" type="button" data-close-modal="deleteModal">Cancel</button>
+        <button id="confirmDeleteBtn" class="btn btn-danger" type="button">Delete Student</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- API Settings Modal -->
+  <div id="apiSettingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="apiSettingsTitle">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-header">
+        <div>
+          <h2 id="apiSettingsTitle">Backend API Configuration</h2>
+          <p>Point the dashboard to a local or cloud FastAPI instance</p>
+        </div>
+        <button class="icon-btn modal-close" data-close-modal="apiSettingsModal" aria-label="Close dialog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <form id="apiSettingsForm">
+        <div class="form-group">
+          <label for="apiUrlInput">FastAPI Base URL</label>
+          <input id="apiUrlInput" type="url" placeholder="https://your-fastapi-service.onrender.com" required />
+          <span class="field-hint">No trailing slash. Stored in browser localStorage.</span>
+          <span id="apiSettingsStatus" class="field-hint"></span>
+        </div>
+        <div class="modal-footer">
+          <button id="resetApiUrlBtn" class="btn btn-ghost" type="button">Reset Default</button>
+          <div class="spacer"></div>
+          <button id="testApiUrlBtn" class="btn btn-secondary" type="button">Test /health</button>
+          <button class="btn btn-primary" type="submit">Save &amp; Connect</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="./config.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

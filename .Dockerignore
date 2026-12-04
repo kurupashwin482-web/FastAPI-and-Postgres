@@ -1,6 +1,11 @@
 .env
+.env.*
 __pycache__/
-*.__pycache__
+*.pyc
 venv/
 .venv/
 .git/
+frontend/
+tests/
+.github/
+README.md
