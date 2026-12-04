@@ -32,6 +32,8 @@ engine = create_engine(
     DATABASE_URL,
     pool_pre_ping=True,
     pool_recycle=300,
+    # Disable server-side prepared statements so PgBouncer / Neon connection pooling works cleanly
+    connect_args={"prepare_threshold": None},
 )
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
