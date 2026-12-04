@@ -5,14 +5,18 @@
     global.location.hostname === "127.0.0.1" ||
     global.location.protocol === "file:";
 
-  // Production FastAPI backend URL (updated after cloud deployment)
-  const PRODUCTION_API_URL = "http://localhost:8000";
+  // Production FastAPI backend URL. Local development remains on localhost.
+  const PRODUCTION_API_URL = "https://student-management-api-c0lg.onrender.com";
   const LOCAL_API_URL = "http://localhost:8000";
 
   const STORAGE_KEY = "scholarflow_api_base_url";
 
   function normalizeUrl(url) {
     return String(url || "").trim().replace(/\/+$/, "");
+  }
+
+  function isLocalApiUrl(url) {
+    return /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(normalizeUrl(url));
   }
 
   function getDefaultApiUrl() {
@@ -22,13 +26,19 @@
   function getApiBaseUrl() {
     const params = new URLSearchParams(global.location.search);
     const fromQuery = params.get("api");
-    if (fromQuery) {
+    if (fromQuery && (isLocalHost || !isLocalApiUrl(fromQuery))) {
       const cleaned = normalizeUrl(fromQuery);
       global.localStorage.setItem(STORAGE_KEY, cleaned);
       return cleaned;
     }
     const stored = global.localStorage.getItem(STORAGE_KEY);
-    return normalizeUrl(stored) || getDefaultApiUrl();
+    if (stored && (isLocalHost || !isLocalApiUrl(stored))) {
+      return normalizeUrl(stored);
+    }
+    if (stored && !isLocalHost) {
+      global.localStorage.removeItem(STORAGE_KEY);
+    }
+    return getDefaultApiUrl();
   }
 
   function setApiBaseUrl(url) {

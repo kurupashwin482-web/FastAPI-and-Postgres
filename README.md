@@ -1,215 +1,184 @@
 # ScholarFlow — Student Management System
 
-![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-0.149+-009688?logo=fastapi&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
-![SQLAlchemy](https://img.shields.io/badge/SQLAlchemy-2.x-D71F00)
-![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
-![GitHub Pages](https://img.shields.io/badge/Frontend-GitHub%20Pages-222222?logo=githubpages&logoColor=white)
+ScholarFlow is a full-stack student management application with a FastAPI REST API, PostgreSQL persistence, and a responsive HTML/CSS/Vanilla JavaScript dashboard.
 
-A full-stack, cloud-ready **Student Management System** built on **FastAPI**, **SQLAlchemy**, **PostgreSQL**, and a modern dark-themed SaaS dashboard using **HTML, CSS, and Vanilla JavaScript**.
+## Live deployment
 
----
+- Frontend: [GitHub Pages](https://kurupashwin482-web.github.io/FastAPI-and-Postgres/)
+- Backend: [Render API](https://student-management-api-c0lg.onrender.com)
+- Interactive API docs: [Swagger UI](https://student-management-api-c0lg.onrender.com/docs)
+- Alternative API docs: [ReDoc](https://student-management-api-c0lg.onrender.com/redoc)
+- Repository: [kurupashwin482-web/FastAPI-and-Postgres](https://github.com/kurupashwin482-web/FastAPI-and-Postgres)
 
-## Project Overview
+Production architecture:
 
-ScholarFlow transforms a FastAPI + PostgreSQL CRUD backend into a complete Student Management System featuring:
+    User browser → GitHub Pages frontend → Render FastAPI service → Neon PostgreSQL
 
-- Real-time academic KPIs and visualizations computed directly from PostgreSQL records.
-- Full student lifecycle management (create, view details, edit, delete with confirmation).
-- Multi-field search (`id`, `name`, `email`, `course`), course filtering, column sorting, and pagination.
-- Strict Pydantic + client-side validation with structured error feedback.
-- Docker Compose support for one-command local development and cloud deployment readiness.
-
----
+The Render service runs in Singapore and uses Neon as persistent cloud storage. A local computer or local PostgreSQL server is not required for production use.
 
 ## Features
 
-### Dashboard & Analytics
-- **Live KPI Cards:** Total students, average marks, highest marks, lowest marks, and distinct course count.
-- **Visual Charts:** Grade distribution donut chart (`A`–`F`) and per-course enrollment & average score bars.
-- **Recent Activity:** Quick-access cards for the most recently added students.
+- Create, view, update, and delete student records.
+- PostgreSQL-backed KPI cards for total students, average, highest and lowest marks, and course count.
+- Grade distribution and course performance charts.
+- Multi-field search across ID, name, email, and course.
+- Case-insensitive course filtering.
+- Sorting by ID, name, age, marks, course, or creation time.
+- Server-side pagination.
+- Pydantic validation and clear duplicate ID/email errors.
+- Health and database connectivity endpoint.
+- CORS configuration for GitHub Pages and local development.
+- Docker Compose support for local development.
+- GitHub Actions deployment of frontend/ to GitHub Pages.
 
-### Student Directory & CRUD
-- **Create & Edit Modals:** Full validation for ID, name, age, email, course, and marks.
-- **Student Profile Modal:** Inspect complete student metadata, computed grade badge, and creation timestamp.
-- **Delete Confirmation:** Safe deletion dialog preventing accidental record loss.
-- **Search, Filter, Sort & Pagination:** Debounced search across ID/name/email/course, dynamic course filter, ascending/descending sorting (`id`, `name`, `age`, `marks`, `course`, `created_at`), and configurable page sizes (`5`, `10`, `25`, `50`).
-- **Configurable API Endpoint:** Switch between local (`http://localhost:8000`) and deployed cloud FastAPI URLs directly in the UI.
-
----
-
-## Technology Stack
+## Technology stack
 
 | Layer | Technology |
-| :--- | :--- |
-| **Frontend** | HTML5, CSS3, Vanilla JavaScript (ES6+), GitHub Pages |
-| **Backend API** | FastAPI, Uvicorn, Pydantic v2 (`pydantic[email]`) |
-| **ORM & DB Driver** | SQLAlchemy 2.x, Psycopg 3 (`psycopg[binary]`) |
-| **Database** | PostgreSQL 16 (Local Docker / Cloud PostgreSQL) |
-| **Containerization** | Docker & Docker Compose |
-| **CI/CD** | GitHub Actions (`deploy-pages.yml`) |
+| --- | --- |
+| Frontend | HTML5, CSS3, Vanilla JavaScript (ES6+), GitHub Pages |
+| API | FastAPI, Uvicorn, Pydantic v2 |
+| ORM and driver | SQLAlchemy 2.x, Psycopg 3 |
+| Database | PostgreSQL 16 locally, Neon PostgreSQL in production |
+| Local runtime | Docker and Docker Compose |
+| Deployment | Render, Neon, GitHub Actions |
 
----
+## Project structure
 
-## Architecture Diagram
+    Fast_Api_n_Postgres/
+    ├── .github/workflows/deploy-pages.yml  # GitHub Pages workflow
+    ├── frontend/
+    │   ├── index.html                      # Dashboard markup and modals
+    │   ├── styles.css                      # Responsive dark dashboard styles
+    │   ├── config.js                       # Local/production API selection
+    │   └── app.js                          # Fetch calls, CRUD, filters, charts
+    ├── tests/test_api.py                   # End-to-end API integration suite
+    ├── main.py                             # FastAPI app, models, routes, stats
+    ├── playground.py                       # Standalone SQLAlchemy utility
+    ├── Dockerfile                           # FastAPI image definition
+    ├── Docker-Compose.yaml                  # Local API and PostgreSQL stack
+    ├── render.yaml                          # Render Blueprint configuration
+    ├── requirements.txt                     # Python dependencies
+    ├── .env.example                         # Safe environment template
+    ├── .gitignore                           # Local and secret-file exclusions
+    └── README.md
 
-```mermaid
-flowchart LR
-    User["User Browser"] -->|"Static HTTPS (GitHub Pages)"| FE["Frontend (HTML/CSS/JS)"]
-    FE -->|"REST JSON over HTTPS (CORS)"| API["FastAPI Backend (Uvicorn)"]
-    API -->|"SQLAlchemy + Psycopg3 (SSL)"| DB[("PostgreSQL Database")]
-```
+## Environment variables
 
----
+Copy .env.example to .env for local development. .env is ignored by Git and must never be committed.
 
-## Project Folder Structure
+| Variable | Purpose | Local example |
+| --- | --- | --- |
+| DATABASE_URL | PostgreSQL SQLAlchemy URL | postgresql+psycopg://postgres:postgres@localhost:15432/studentdb |
+| POSTGRES_USER | Docker PostgreSQL user | postgres |
+| POSTGRES_PASSWORD | Docker PostgreSQL password | postgres |
+| POSTGRES_DB | Docker PostgreSQL database | studentdb |
+| ALLOWED_ORIGINS | Comma-separated browser origins | https://kurupashwin482-web.github.io |
 
-```text
-Fast_Api_n_Postgres/
-├── .github/
-│   └── workflows/
-│       └── deploy-pages.yml   # GitHub Actions workflow to deploy frontend/ to GitHub Pages
-├── frontend/
-│   ├── index.html             # Main SaaS dashboard & modal templates
-│   ├── styles.css             # Dark-theme responsive design system
-│   ├── config.js              # Environment-aware API base URL config
-│   └── app.js                 # Fetch API integration, charts, validation, CRUD state
-├── tests/
-│   └── test_api.py            # End-to-end backend API & PostgreSQL integration tests
-├── main.py                    # FastAPI app, SQLAlchemy models, CRUD/stats/health routes
-├── playground.py              # Standalone SQLAlchemy table setup utility
-├── Dockerfile                 # Production & local container image for FastAPI
-├── Docker-Compose.yaml        # Local multi-container FastAPI + PostgreSQL 16 setup
-├── render.yaml                # Render deployment blueprint for FastAPI
-├── requirements.txt           # Python dependencies
-├── .env.example               # Environment variable template
-├── .gitignore                 # Excludes .env, caches, venvs, local DB files
-└── README.md
-```
+For Render, set DATABASE_URL to the pooled Neon connection string in the Render dashboard and set ALLOWED_ORIGINS to https://kurupashwin482-web.github.io. Do not place the Neon password or connection string in source code, JavaScript, README files, logs, or GitHub Actions.
 
----
+The application normalizes postgresql:// and postgres:// URLs to postgresql+psycopg:// and disables server-side prepared statements so Neon pooled connections work with Psycopg 3. Tables are created safely at startup; the existing created_at column is added only when missing.
 
-## Prerequisites
+## Local setup with Docker Compose
 
-- **Python 3.12+** (if running without Docker)
-- **Docker & Docker Compose** (recommended for local development)
-- **PostgreSQL 16** (provided automatically by Docker Compose, or via cloud PostgreSQL)
+Requirements: Docker Desktop.
 
----
+    Copy-Item .env.example .env
+    docker compose -f Docker-Compose.yaml up -d --build
+    python -m http.server 5500 --directory frontend
 
-## Environment Variable Configuration
+Open http://localhost:5500. The local API is available at http://localhost:8000 and local Swagger is at http://localhost:8000/docs.
 
-Create a local `.env` file from `.env.example`:
+Useful commands:
 
-```bash
-cp .env.example .env
-```
+    docker compose -f Docker-Compose.yaml ps
+    docker compose -f Docker-Compose.yaml logs -f api
+    docker compose -f Docker-Compose.yaml down
 
-Variables:
+The Compose file uses a named pgdata volume, so stopping containers does not remove local database data.
 
-| Variable | Description | Example |
-| :--- | :--- | :--- |
-| `DATABASE_URL` | PostgreSQL connection string (`postgresql+psycopg://...` or `postgresql://...`) | `postgresql+psycopg://postgres:postgres@localhost:15432/studentdb` |
-| `POSTGRES_USER` | Local Docker PostgreSQL user | `postgres` |
-| `POSTGRES_PASSWORD` | Local Docker PostgreSQL password | `postgres` |
-| `POSTGRES_DB` | Local Docker PostgreSQL database name | `studentdb` |
-| `ALLOWED_ORIGINS` | Comma-separated CORS origins allowed by FastAPI | `https://kurupashwin482-web.github.io` |
+## Local setup without Docker
 
-> **Security Note:** Never commit `.env` or real database credentials to GitHub.
+1. Install Python 3.12+ and PostgreSQL.
+2. Create .env with a valid DATABASE_URL.
+3. Install dependencies with pip install -r requirements.txt.
+4. Start the API with uvicorn main:app --reload --host 0.0.0.0 --port 8000.
+5. Serve the frontend with python -m http.server 5500 --directory frontend.
 
----
+## API documentation
 
-## Running Locally with Docker Compose
+Base URL: https://student-management-api-c0lg.onrender.com
 
-Start both FastAPI (`:8000`) and PostgreSQL (`:15432`) with persistent storage (`pgdata` volume):
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| GET | / | Service status and documentation links |
+| GET | /health | Verifies API and PostgreSQL connectivity |
+| GET | /docs | Swagger UI |
+| GET | /redoc | ReDoc |
+| GET | /students | List students with search, filtering, sorting, and pagination |
+| GET | /students/stats | KPI, course, grade, and recent-student aggregates |
+| GET | /students/{student_id} | Retrieve one student |
+| POST | /students | Create a student |
+| PUT | /UpdateStudent/{student_id} | Update any editable student fields |
+| DELETE | /students/{student_id} | Delete a student |
 
-```bash
-docker compose -f Docker-Compose.yaml up -d --build
-```
+GET /students accepts search, course, sort_by, sort_order, page, and limit. Valid sort fields are id, name, age, marks, course, and created_at; valid sort orders are asc and desc.
 
-Check container status and logs:
+Student creation accepts id, name, age, email, course, and marks. Names are normalized to title case. Grades are computed from marks: A (90+), B (80–89.99), C (70–79.99), D (60–69.99), and F (below 60).
 
-```bash
-docker compose -f Docker-Compose.yaml ps
-docker compose -f Docker-Compose.yaml logs -f api
-```
+Example request:
 
-Stop containers (preserving database volume):
+    curl -X POST https://student-management-api-c0lg.onrender.com/students \
+      -H "Content-Type: application/json" \
+      -d '{"id":"S001","name":"Alex Kumar","age":20,"email":"alex@example.com","course":"Computer Science","marks":88.5}'
 
-```bash
-docker compose -f Docker-Compose.yaml down
-```
+## Automated tests
 
-Serve the frontend locally (from the `frontend/` directory):
+The integration suite exercises the live or local API, including CORS, health, CRUD persistence, duplicate constraints, invalid input, search, filtering, sorting, pagination, update behavior, statistics, and cleanup.
 
-```bash
-python -m http.server 5500 --directory frontend
-```
+Run locally:
 
-Then open `http://localhost:5500` in your browser.
+    python tests/test_api.py
 
----
+Run against the deployed API in PowerShell:
 
-## Running FastAPI Directly (Without Docker)
+    $env:API_BASE_URL = "https://student-management-api-c0lg.onrender.com"
+    python tests/test_api.py
 
-1. Ensure PostgreSQL is running and `.env` has a valid `DATABASE_URL`.
-2. Install dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
-3. Start the Uvicorn server:
-   ```bash
-   uvicorn main:app --reload --host 0.0.0.0 --port 8000
-   ```
-4. Open Swagger interactive API docs at `http://localhost:8000/docs`.
+The suite uses unique temporary records and deletes them in a finally block. It does not require or print database credentials.
 
----
+## Deployment
 
-## API Endpoint Documentation
+### Backend on Render
 
-| Method | Endpoint | Description | Query / Body Parameters |
-| :--- | :--- | :--- | :--- |
-| `GET` | `/` | API service status & links | — |
-| `GET` | `/health` | Database connectivity health check | — |
-| `GET` | `/students/stats` | Aggregate KPIs, course breakdown, grade counts, recent students | — |
-| `GET` | `/students` | List students with search, filter, sort, pagination | `search`, `course`, `sort_by` (`id`, `name`, `age`, `marks`, `course`, `created_at`), `sort_order` (`asc`, `desc`), `page`, `limit` |
-| `GET` | `/students/{student_id}` | Get a single student by ID | Path: `student_id` |
-| `POST` | `/students` | Create a new student record | JSON: `id`, `name`, `age`, `email`, `course`, `marks` |
-| `PUT` | `/UpdateStudent/{student_id}` | Update an existing student record | Path: `student_id`, JSON: any subset of `name`, `age`, `email`, `course`, `marks` |
-| `DELETE` | `/students/{student_id}` | Delete a student record | Path: `student_id` |
+The root render.yaml defines the student-management-api web service:
 
-### Computed Grade Scale
-The backend automatically computes `grade` in `StudentResponse`:
-- **A:** `marks >= 90`
-- **B:** `80 <= marks < 90`
-- **C:** `70 <= marks < 80`
-- **D:** `60 <= marks < 70`
-- **F:** `marks < 60`
+- Runtime: Python
+- Region: Singapore
+- Plan: Free
+- Build: pip install -r requirements.txt
+- Start: uvicorn main:app --host 0.0.0.0 --port $PORT
+- Health check: /health
+- Required environment variables: DATABASE_URL and ALLOWED_ORIGINS
 
----
+Render connects to the existing GitHub repository and redeploys from main. Production PostgreSQL data is stored in Neon, not in Render ephemeral filesystem.
 
-## Running Automated Backend Tests
+### Frontend on GitHub Pages
 
-With the FastAPI server running on `http://localhost:8000`:
+.github/workflows/deploy-pages.yml publishes frontend/. frontend/config.js uses the Render URL on GitHub Pages and http://localhost:8000 when the frontend is served locally. No database credentials are included in the frontend.
 
-```bash
-python tests/test_api.py
-```
+### Free-tier limitation
 
----
-
-## Deployment Architecture
-
-- **Frontend:** Deployed from `frontend/` to **GitHub Pages** via `.github/workflows/deploy-pages.yml` (`https://kurupashwin482-web.github.io/FastAPI-and-Postgres/`).
-- **Backend:** FastAPI containerized via `Dockerfile` (binding dynamically to `$PORT`) or `render.yaml`.
-- **Database:** Managed persistent cloud PostgreSQL configured via `DATABASE_URL`.
-
----
+Render free web services may spin down after inactivity. The first request after an idle period can be slower while the service wakes. Neon remains the persistent database; this limitation does not make the user's computer part of the production architecture.
 
 ## Troubleshooting
 
-- **CORS errors in browser:** Add your frontend origin to `ALLOWED_ORIGINS` on the backend service and restart it.
-- **Database connection refused locally:** Confirm Docker Desktop is running and `docker compose -f Docker-Compose.yaml ps` shows `db` as `healthy`.
-- **Slow first request on free cloud tier:** Free web services may spin down after inactivity; the first request can take 30–60 seconds to wake the container.
-- **Duplicate ID or Email error (400):** Student `id` and `email` are unique constraints in PostgreSQL; use distinct values when adding records.
+- CORS errors: confirm Render ALLOWED_ORIGINS is exactly https://kurupashwin482-web.github.io, then redeploy.
+- Database health failure: confirm the pooled Neon URL is set only in Render and that the Neon project is active.
+- Slow first request: allow the free Render instance time to wake.
+- Duplicate ID or email: both fields are unique; use a different value.
+- Local database connection failure: confirm Docker Desktop is running and docker compose -f Docker-Compose.yaml ps shows the database as healthy.
+- Frontend still using an old API: clear the site's local storage or use the API settings dialog, then reload GitHub Pages.
+
+## Security notes
+
+Never commit .env, .env.*, Neon URLs, passwords, private keys, or other credentials. The repository ignore rules exclude environment files, deployment credential directories, private key files, Python caches, coverage output, and local virtual environments.

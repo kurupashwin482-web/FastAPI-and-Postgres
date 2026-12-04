@@ -3,12 +3,20 @@
 .env.*
 !.env.example
 
+# Deployment and credential material
+.render/
+secrets/
+*.pem
+*.key
+
 # Python caches & virtual environments
 __pycache__/
 *.py[cod]
 *$py.class
 *.egg-info/
 .pytest_cache/
+.coverage
+htmlcov/
 venv/
 .venv/
 env/
